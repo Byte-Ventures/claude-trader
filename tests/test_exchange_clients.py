@@ -687,6 +687,21 @@ def test_from_kraken_asset_z_prefix():
     assert from_kraken_asset("ZGBP") == "GBP"
 
 
+def test_nano_kraken_codes():
+    """Nano (XNO) is listed on Kraken as asset NANO, pairs NANOUSD / NANO/USD."""
+    assert to_exchange_symbol("XNO-USD", Exchange.KRAKEN) == "NANO/USD"
+    assert to_exchange_symbol("XNO-EUR", Exchange.KRAKEN) == "NANO/EUR"
+    assert to_kraken_asset("XNO") == "NANO"
+    assert from_kraken_asset("NANO") == "XNO"
+    assert normalize_symbol("NANO/USD", Exchange.KRAKEN) == "XNO-USD"
+    assert normalize_symbol("NANOUSD", Exchange.KRAKEN) == "XNO-USD"
+    assert normalize_symbol("NANOEUR", Exchange.KRAKEN) == "XNO-EUR"
+    assert parse_trading_pair("NANO/USD") == ("XNO", "USD")
+    # Three-letter pairs are unaffected
+    assert normalize_symbol("XBTUSD", Exchange.KRAKEN) == "BTC-USD"
+    assert normalize_symbol("XBTUSDT", Exchange.KRAKEN) == "BTC-USDT"
+
+
 def test_parse_trading_pair_dash():
     """Test parsing pair with dash separator."""
     base, quote = parse_trading_pair("BTC-USD")

@@ -19,10 +19,11 @@ class Exchange(Enum):
     KRAKEN = "kraken"
 
 
-# Kraken uses XBT instead of BTC
+# Kraken uses XBT instead of BTC, and NANO for Nano (XNO)
 KRAKEN_SYMBOL_MAP = {
     "BTC": "XBT",
     "DOGE": "XDG",
+    "XNO": "NANO",
 }
 
 KRAKEN_SYMBOL_REVERSE = {v: k for k, v in KRAKEN_SYMBOL_MAP.items()}
@@ -67,9 +68,14 @@ def normalize_symbol(symbol: str, exchange: Exchange) -> str:
             # Already in simple format
             if "-" in symbol:
                 return symbol.upper()
-            # Try to parse as 6-char format (e.g., XBTUSD)
-            base = symbol[:3]
-            quote = symbol[3:]
+            # Four-letter Kraken codes such as NANO (pair key NANOUSD)
+            if symbol[:4].upper() in KRAKEN_SYMBOL_REVERSE and len(symbol) > 6:
+                base = symbol[:4]
+                quote = symbol[4:]
+            else:
+                # Try to parse as 6-char format (e.g., XBTUSD)
+                base = symbol[:3]
+                quote = symbol[3:]
 
         # Convert Kraken symbols to standard
         base = KRAKEN_SYMBOL_REVERSE.get(base, base)
